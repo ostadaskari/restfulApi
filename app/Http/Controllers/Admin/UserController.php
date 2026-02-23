@@ -62,10 +62,10 @@ class UserController extends Controller
 
             $result = $this->userService->registerUser($validator->validated());
 
-            if (!$result['success']) {
+            if (!$result->success) {
                 return \App\RestfulApi\Facades\ApiResponse::withMessage('Something is wrong. try again later!')->withStatus(500)->build()->response();
             }
-            return \App\RestfulApi\Facades\ApiResponse::withMessage('User created successfully.')->withData($result['data'])->build()->response();
+            return \App\RestfulApi\Facades\ApiResponse::withMessage('User created successfully.')->withData($result->data)->build()->response();
 
 
 
