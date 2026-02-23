@@ -8,6 +8,7 @@ use App\Http\Resources\Admin\User\UsersListApiResource;
 use App\Models\User;
 use App\RestfulApi\ApiResponse;
 use App\RestfulApi\ApiResponseBuilder;
+use App\Services\UserService;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -17,6 +18,11 @@ use function PHPUnit\Framework\isNull;
 
 class UserController extends Controller
 {
+
+    public function __construct(private UserService $userService)
+    {
+
+    }
     /**
      * Display a listing of the resource.
      */
@@ -40,7 +46,7 @@ class UserController extends Controller
      */
     public function store(Request $request)
     {
-        try {
+
             $validator = Validator::make($request->all(),
                 [
                     'first_name' => ['required', 'string', 'min:1', 'max:255'],
@@ -54,13 +60,16 @@ class UserController extends Controller
                     'errors' => $validator->errors()
                 ],422);
 
+            $result = $this->userService->registerUser($validator->validated());
 
-            $inputs = $validator->validated();
-            $inputs['password'] = Hash::make($inputs['password']);
+            if (!$result['success']) {
+                return \App\RestfulApi\Facades\ApiResponse::withMessage('Something is wrong. try again later!')->withStatus(500)->build()->response();
+            }
+            return \App\RestfulApi\Facades\ApiResponse::withMessage('User created successfully.')->withData($result['data'])->build()->response();
 
-            $user = User::create($inputs);
-        }catch (\Throwable $tr){
-            app()[ExceptionHandler::class]->report($tr);
+
+
+
 //            return response()->json([
 //                'message' => "something went wrong",
 //            ],500);
@@ -69,9 +78,9 @@ class UserController extends Controller
 //            return $this->apiResponse(message: 'something is wrong. try again later or try later', status: 500);
 
             // with builder class
-            return (new ApiResponseBuilder())->withMessage('something is wrong. try again later or try later')->withStatus(500)->build()->response();
+//            return (new ApiResponseBuilder())->withMessage('something is wrong. try again later or try later')->withStatus(500)->build()->response();
 
-        }
+
 
 //       return response()->json([
 //           'message' => 'User created successfully',
@@ -91,13 +100,13 @@ class UserController extends Controller
         return $resp->response();   */
 
         // using builder design pattern
-        $response = new ApiResponseBuilder();
-        return $response->withMessage('User successfully created')->withData($user)->build()->response();
+//        $response = new ApiResponseBuilder();
+//        return $response->withMessage('User successfully created')->withData($user)->build()->response();
         //or return (new ApiResponseBuilder())->withMessage('User successfully created')->withData($user)->build()->response();
 
 
         // using facade of ApiResponseBuilder
-        return \App\RestfulApi\Facades\ApiResponse::withMessage('User successfully created')->withData($user)->build()->response();
+//        return \App\RestfulApi\Facades\ApiResponse::withMessage('User successfully created')->withData($user)->build()->response();
     }
 
 
