@@ -48,20 +48,7 @@ class UserController extends Controller
     public function store(UserStoreRequest $request)
     {
 
-            $validator = Validator::make($request->all(),
-                [
-                    'first_name' => ['required', 'string', 'min:1', 'max:255'],
-                    'last_name' => ['required', 'string', 'min:1', 'max:255'],
-                    'email' => ['required', 'email', 'unique:users,email'],
-                    'password' => ['required', 'string', 'min:8', 'max:255'],
-                ]
-            );
-            if ($validator->fails())
-                return response()->json([
-                    'errors' => $validator->errors()
-                ],422);
-
-            $result = $this->userService->registerUser($validator->validated());
+            $result = $this->userService->registerUser($request->validated());
 
             if (!$result->success) {
                 return \App\RestfulApi\Facades\ApiResponse::withMessage('Something is wrong. try again later!')->withStatus(500)->build()->response();
